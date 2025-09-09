@@ -1,0 +1,279 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche Avancée{% endblock %}
+
+{% block body %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li class="breadcrumb-item active">Recherche</li>
+    </ol>
+</nav>
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">
+            <i class="fas fa-search text-primary me-2"></i>
+            Recherche Avancée
+        </h1>
+        <p class="text-muted mb-0">Rechercher dans tous les documents et l'historique</p>
+    </div>
+    <div>
+        <a href="{{ path('app_search_advanced') }}" class="btn btn-outline-primary btn-corporate">
+            <i class="fas fa-sliders-h me-2"></i>
+            Recherche Expert
+        </a>
+    </div>
+</div>
+
+<!-- Search Form -->
+<div class="corporate-card mb-4">
+    <div class="card-header">
+        <i class="fas fa-search me-2"></i>
+        Critères de Recherche
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ path('app_search_index') }}" class="corporate-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="q" class="form-label">Mots-clés</label>
+                    <div class="position-relative">
+                        <i class="fas fa-search input-group-text position-absolute" style="left: 1rem; top: 50%; transform: translateY(-50%); z-index: 5; background: transparent; border: none; color: #6c757d;"></i>
+                        <input type="text" class="form-control" id="q" name="q" value="{{ query }}" placeholder="Référence, titre, contenu..." style="padding-left: 2.5rem;">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="type" class="form-label">Type de recherche</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="all" {{ type == 'all' ? 'selected' : '' }}>Tous les types</option>
+                        <option value="courriers" {{ type == 'courriers' ? 'selected' : '' }}>Courriers</option>
+                        <option value="historiques" {{ type == 'historiques' ? 'selected' : '' }}>Historique</option>
+                        <option value="taches" {{ type == 'taches' ? 'selected' : '' }}>Tâches</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">Statut</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">Tous les statuts</option>
+                        <option value="Traité" {{ status == 'Traité' ? 'selected' : '' }}>Traité</option>
+                        <option value="En cours" {{ status == 'En cours' ? 'selected' : '' }}>En cours</option>
+                        <option value="En attente" {{ status == 'En attente' ? 'selected' : '' }}>En attente</option>
+                        <option value="Annulé" {{ status == 'Annulé' ? 'selected' : '' }}>Annulé</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="date_from" class="form-label">Date début</label>
+                    <input type="date" class="form-control" id="date_from" name="date_from" value="{{ dateFrom }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="date_to" class="form-label">Date fin</label>
+                    <input type="date" class="form-control" id="date_to" name="date_to" value="{{ dateTo }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-corporate">
+                            <i class="fas fa-search me-2"></i>
+                            Rechercher
+                        </button>
+                        <a href="{{ path('app_search_index') }}" class="btn btn-outline-secondary btn-corporate">
+                            <i class="fas fa-times me-2"></i>
+                            Effacer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Search Results -->
+{% if query or dateFrom or dateTo or status %}
+<div class="corporate-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-list me-2"></i>
+            Résultats de Recherche
+        </div>
+        <div class="text-muted small">
+            {{ totalResults }} résultat{{ totalResults > 1 ? 's' : '' }} trouvé{{ totalResults > 1 ? 's' : '' }}
+        </div>
+    </div>
+    <div class="card-body p-0">
+
+        <!-- Courriers Results -->
+        {% if results.courriers is defined and results.courriers|length > 0 %}
+        <div class="p-3 border-bottom">
+            <h6 class="text-primary mb-3">
+                <i class="fas fa-envelope me-2"></i>
+                Courriers ({{ results.courriers|length }})
+            </h6>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Titre</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th>Service</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for courrier in results.courriers %}
+                        <tr>
+                            <td><strong>{{ courrier.reference }}</strong></td>
+                            <td>{{ courrier.titre }}</td>
+                            <td>{{ courrier.date ? courrier.date|date('d/m/Y') : 'N/A' }}</td>
+                            <td>
+                                <span class="badge bg-{{ courrier.statut == 'Traité' ? 'success' : (courrier.statut == 'En cours' ? 'warning' : 'info') }}">
+                                    {{ courrier.statut }}
+                                </span>
+                            </td>
+                            <td>{{ courrier.service.nom }}</td>
+                            <td>
+                                <a href="{{ path('app_courrier_show', {'id': courrier.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Historiques Results -->
+        {% if results.historiques is defined and results.historiques|length > 0 %}
+        <div class="p-3 border-bottom">
+            <h6 class="text-primary mb-3">
+                <i class="fas fa-history me-2"></i>
+                Historique ({{ results.historiques|length }})
+            </h6>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Date</th>
+                            <th>Document</th>
+                            <th>Utilisateur</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for historique in results.historiques %}
+                        <tr>
+                            <td><strong>{{ historique.action }}</strong></td>
+                            <td>{{ historique.date ? historique.date|date('d/m/Y H:i') : 'N/A' }}</td>
+                            <td>{{ historique.courrier ? historique.courrier.reference : 'N/A' }}</td>
+                            <td>{{ historique.utilisateur ? historique.utilisateur.nomComplet : 'Système' }}</td>
+                            <td>
+                                <a href="{{ path('app_historique_show', {'id': historique.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Taches Results -->
+        {% if results.taches is defined and results.taches|length > 0 %}
+        <div class="p-3">
+            <h6 class="text-primary mb-3">
+                <i class="fas fa-tasks me-2"></i>
+                Tâches ({{ results.taches|length }})
+            </h6>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Description</th>
+                            <th>Statut</th>
+                            <th>Assigné à</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tache in results.taches %}
+                        <tr>
+                            <td><strong>{{ tache.titre }}</strong></td>
+                            <td>{{ tache.description|slice(0, 50) ~ '...' }}</td>
+                            <td>
+                                <span class="badge bg-{{ tache.statut == 'Terminée' ? 'success' : (tache.statut == 'En cours' ? 'warning' : 'info') }}">
+                                    {{ tache.statut }}
+                                </span>
+                            </td>
+                            <td>{{ tache.assigneA ? tache.assigneA.nomComplet : 'Non assigné' }}</td>
+                            <td>
+                                <a href="{{ path('app_tache_show', {'id': tache.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- No Results -->
+        {% if totalResults == 0 %}
+        <div class="text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Aucun résultat trouvé</h5>
+            <p class="text-muted">Essayez de modifier vos critères de recherche.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<!-- Welcome Message -->
+<div class="corporate-card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-search fa-4x text-primary mb-4"></i>
+        <h4>Recherche Avancée</h4>
+        <p class="text-muted mb-4">
+            Utilisez les filtres ci-dessus pour rechercher dans tous vos documents, l'historique des actions et les tâches.
+        </p>
+        <div class="row text-start">
+            <div class="col-md-4">
+                <h6><i class="fas fa-lightbulb text-warning me-2"></i>Conseils de recherche</h6>
+                <ul class="list-unstyled small text-muted">
+                    <li>• Utilisez des mots-clés précis</li>
+                    <li>• Filtrez par dates pour affiner</li>
+                    <li>• Combinez plusieurs critères</li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6><i class="fas fa-chart-bar text-info me-2"></i>Statistiques</h6>
+                <ul class="list-unstyled small text-muted">
+                    <li>• Recherche dans tous les modules</li>
+                    <li>• Résultats en temps réel</li>
+                    <li>• Export possible</li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6><i class="fas fa-cogs text-success me-2"></i>Fonctionnalités</h6>
+                <ul class="list-unstyled small text-muted">
+                    <li>• Recherche full-text</li>
+                    <li>• Filtres avancés</li>
+                    <li>• Recherche experte disponible</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

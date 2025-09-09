@@ -1,0 +1,245 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Action Historique{% endblock %}
+
+{% block body %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{{ path('app_historique_index') }}">Historique</a></li>
+        <li class="breadcrumb-item active">Nouvelle Action</li>
+    </ol>
+</nav>
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">
+            <i class="fas fa-plus-circle text-primary me-2"></i>
+            Nouvelle Action Historique
+        </h1>
+        <p class="text-muted mb-0">Enregistrer une nouvelle action dans le système de traçabilité</p>
+    </div>
+    <div>
+        <a href="{{ path('app_historique_index') }}" class="btn btn-outline-secondary btn-corporate">
+            <i class="fas fa-arrow-left me-2"></i>
+            Retour à la liste
+        </a>
+    </div>
+</div>
+
+<!-- Progress Indicator -->
+<div class="mb-4">
+    <div class="progress" style="height: 8px;">
+        <div class="progress-bar bg-primary" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <div class="d-flex justify-content-between mt-2">
+        <small class="text-muted">Étape 1: Saisie des informations</small>
+        <small class="text-muted">Étape 2: Validation et enregistrement</small>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main Form -->
+    <div class="col-lg-8">
+        <div class="corporate-card">
+            <div class="card-header">
+                <i class="fas fa-edit me-2"></i>
+                Saisie de l'Action Historique
+            </div>
+            <div class="card-body">
+                {{ form_start(form, {'attr': {'novalidate': 'novalidate', 'class': 'corporate-form'}}) }}
+
+                <!-- Action Details Section -->
+                <div class="mb-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-info-circle text-primary me-2"></i>
+                        Détails de l'Action
+                    </h5>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                {{ form_label(form.action, 'Type d\'Action', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.action, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': 'Ex: Création, Modification, Validation, Transmission, Suppression...'
+                                    }
+                                }) }}
+                                <div class="form-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-lightbulb me-1"></i>
+                                        Décrivez précisément l'action effectuée sur le document
+                                    </small>
+                                </div>
+                                {{ form_errors(form.action) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document and User Section -->
+                <div class="mb-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-link text-primary me-2"></i>
+                        Associations
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form_label(form.courrier, 'Document Concerné', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.courrier, {'attr': {'class': 'form-control'}}) }}
+                                <div class="form-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-envelope me-1"></i>
+                                        Sélectionnez le document sur lequel l'action a été effectuée
+                                    </small>
+                                </div>
+                                {{ form_errors(form.courrier) }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form_label(form.utilisateur, 'Utilisateur Responsable', {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(form.utilisateur, {'attr': {'class': 'form-control'}}) }}
+                                <div class="form-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user me-1"></i>
+                                        Personne ayant effectué cette action
+                                    </small>
+                                </div>
+                                {{ form_errors(form.utilisateur) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Information -->
+                <div class="alert alert-info">
+                    <i class="fas fa-clock me-2"></i>
+                    <strong>Information système :</strong> La date et l'heure actuelles seront automatiquement enregistrées lors de la création de cette action historique.
+                </div>
+
+                <!-- Form Actions -->
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <a href="{{ path('app_historique_index') }}" class="btn btn-outline-secondary btn-corporate">
+                        <i class="fas fa-times me-2"></i>
+                        Annuler
+                    </a>
+                    <div>
+                        <button type="button" class="btn btn-outline-primary btn-corporate me-2" onclick="clearForm()">
+                            <i class="fas fa-eraser me-1"></i>
+                            Effacer
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-corporate">
+                            <i class="fas fa-save me-2"></i>
+                            Enregistrer l'Action
+                        </button>
+                    </div>
+                </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar with Help and Tips -->
+    <div class="col-lg-4">
+        <!-- Quick Actions -->
+        <div class="corporate-card mb-4">
+            <div class="card-header">
+                <i class="fas fa-bolt me-2"></i>
+                Actions Rapides
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ path('app_historique_index') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-list me-1"></i>
+                        Voir tout l'historique
+                    </a>
+                    <a href="{{ path('app_courrier_index') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-envelope me-1"></i>
+                        Gérer les courriers
+                    </a>
+                    <a href="{{ path('app_tache_index') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-tasks me-1"></i>
+                        Gérer les tâches
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="corporate-card mb-4">
+            <div class="card-header">
+                <i class="fas fa-question-circle me-2"></i>
+                Aide et Conseils
+            </div>
+            <div class="card-body">
+                <h6>Types d'actions courantes :</h6>
+                <ul class="list-unstyled small mb-3">
+                    <li><i class="fas fa-plus text-success me-1"></i> <strong>Création</strong> - Nouveau document</li>
+                    <li><i class="fas fa-edit text-primary me-1"></i> <strong>Modification</strong> - Mise à jour du contenu</li>
+                    <li><i class="fas fa-check text-info me-1"></i> <strong>Validation</strong> - Approbation du document</li>
+                    <li><i class="fas fa-paper-plane text-warning me-1"></i> <strong>Transmission</strong> - Envoi à un destinataire</li>
+                    <li><i class="fas fa-archive text-secondary me-1"></i> <strong>Archivage</strong> - Classement définitif</li>
+                </ul>
+
+                <div class="alert alert-light small">
+                    <i class="fas fa-lightbulb text-warning me-1"></i>
+                    <strong>Conseil :</strong> Soyez précis dans la description de l'action pour faciliter la traçabilité.
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="corporate-card">
+            <div class="card-header">
+                <i class="fas fa-clock me-2"></i>
+                Activité Récente
+            </div>
+            <div class="card-body">
+                <div class="text-center text-muted small py-3">
+                    <i class="fas fa-history fa-2x mb-2"></i>
+                    <p>Aucune activité récente</p>
+                    <small>Les nouvelles actions apparaîtront ici</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Form Enhancement -->
+<script>
+function clearForm() {
+    if (confirm('Êtes-vous sûr de vouloir effacer tous les champs du formulaire ?')) {
+        document.querySelectorAll('input, select, textarea').forEach(element => {
+            if (element.type !== 'submit' && element.type !== 'hidden') {
+                element.value = '';
+            }
+        });
+    }
+}
+
+// Auto-focus on first input
+document.addEventListener('DOMContentLoaded', function() {
+    const firstInput = document.querySelector('input:not([type="hidden"])');
+    if (firstInput) {
+        firstInput.focus();
+    }
+});
+
+// Form validation enhancement
+document.querySelector('form').addEventListener('submit', function(e) {
+    const actionField = document.querySelector('[name$="[action]"]');
+    if (actionField && !actionField.value.trim()) {
+        e.preventDefault();
+        alert('Veuillez saisir le type d\'action.');
+        actionField.focus();
+        return false;
+    }
+});
+</script>
+
+{% endblock %}

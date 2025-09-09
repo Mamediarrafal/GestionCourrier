@@ -1,0 +1,294 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des Actions{% endblock %}
+
+{% block body %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+        <li class="breadcrumb-item active">Historique</li>
+    </ol>
+</nav>
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">
+            <i class="fas fa-history text-primary me-2"></i>
+            Historique des Actions
+        </h1>
+        <p class="text-muted mb-0">Suivi et traçabilité des actions sur les documents</p>
+    </div>
+    <div>
+        <a href="{{ path('app_historique_new') }}" class="btn btn-primary btn-corporate">
+            <i class="fas fa-plus me-2"></i>
+            Nouvelle Action
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="search-section">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="position-relative">
+                <i class="fas fa-search input-group-text"></i>
+                <input type="text" class="form-control" placeholder="Rechercher dans l'historique..." id="searchInput">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="filterAction">
+                <option value="">Toutes les actions</option>
+                <option value="Création">Création</option>
+                <option value="Modification">Modification</option>
+                <option value="Suppression">Suppression</option>
+                <option value="Validation">Validation</option>
+                <option value="Transmission">Transmission</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="date" class="form-control" id="filterDate" placeholder="Filtrer par date">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-secondary w-100" id="clearFilters">
+                <i class="fas fa-times me-1"></i>
+                Effacer
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-icon">
+                <i class="fas fa-history"></i>
+            </div>
+            <div class="stats-number">{{ historiques|length }}</div>
+            <div class="stats-label">Total Actions</div>
+        </div>
+    </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-icon">
+                        <i class="fas fa-calendar-day"></i>
+                    </div>
+                    <div class="stats-number">
+                        {# Twig does not have 'select' filter by default, use a loop to count #}
+                        {% set countToday = 0 %}
+                        {% for h in historiques %}
+                            {% if h.date and h.date|date('Y-m-d') == "now"|date('Y-m-d') %}
+                                {% set countToday = countToday + 1 %}
+                            {% endif %}
+                        {% endfor %}
+                        {{ countToday }}
+                    </div>
+                    <div class="stats-label">Aujourd'hui</div>
+                </div>
+            </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-icon">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="stats-number">
+                {% set uniqueUsers = [] %}
+                {% for h in historiques %}
+                    {% if h.utilisateur and h.utilisateur.id not in uniqueUsers %}
+                        {% set uniqueUsers = uniqueUsers|merge([h.utilisateur.id]) %}
+                    {% endif %}
+                {% endfor %}
+                {{ uniqueUsers|length }}
+            </div>
+            <div class="stats-label">Utilisateurs Actifs</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="stats-number">
+                {% set uniqueDocuments = [] %}
+                {% for h in historiques %}
+                    {% if h.courrier and h.courrier.id not in uniqueDocuments %}
+                        {% set uniqueDocuments = uniqueDocuments|merge([h.courrier.id]) %}
+                    {% endif %}
+                {% endfor %}
+                {{ uniqueDocuments|length }}
+            </div>
+            <div class="stats-label">Documents Concernés</div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="corporate-card">
+    <div class="card-header">
+        <i class="fas fa-list me-2"></i>
+        Liste des Actions Historiques
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 corporate-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                        <th><i class="fas fa-tasks me-2"></i>ACTION</th>
+                        <th><i class="fas fa-calendar me-2"></i>DATE & HEURE</th>
+                        <th><i class="fas fa-envelope me-2"></i>DOCUMENT</th>
+                        <th><i class="fas fa-user me-2"></i>UTILISATEUR</th>
+                        <th><i class="fas fa-cogs me-2"></i>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="historiqueTableBody">
+                {% for historique in historiques %}
+                    <tr class="historique-row" data-action="{{ historique.action }}" data-date="{{ historique.date ? historique.date|date('Y-m-d') : '' }}">
+                        <td>
+                            <span class="badge bg-secondary">#{{ historique.id }}</span>
+                        </td>
+                        <td>
+                            <span class="fw-semibold">{{ historique.action }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold">{{ historique.date ? historique.date|date('d/m/Y') : 'N/A' }}</span>
+                                <small class="text-muted">{{ historique.date ? historique.date|date('H:i') : '' }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            {% if historique.courrier %}
+                                <div class="d-flex flex-column">
+                                    <span class="fw-semibold">{{ historique.courrier.reference }}</span>
+                                    <small class="text-muted">{{ historique.courrier.titre|slice(0, 30) ~ '...' }}</small>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if historique.utilisateur %}
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary text-white me-2" style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold;">
+                                        {{ historique.utilisateur.nomComplet|split(' ')|first|slice(0,1) ~ historique.utilisateur.nomComplet|split(' ')|last|slice(0,1) }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ historique.utilisateur.nomComplet }}</div>
+                                        <small class="text-muted">{{ historique.utilisateur.email ?: 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="text-muted">Système</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ path('app_historique_show', {'id': historique.id}) }}" class="btn btn-sm btn-outline-primary" title="Voir les détails">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ path('app_historique_edit', {'id': historique.id}) }}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger" title="Supprimer" onclick="confirmDelete({{ historique.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="text-center py-5">
+                                <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">Aucun historique trouvé</h5>
+                                <p class="text-muted mb-3">Il n'y a encore aucune action enregistrée dans le système.</p>
+                                <a href="{{ path('app_historique_new') }}" class="btn btn-primary btn-corporate">
+                                    <i class="fas fa-plus me-2"></i>Créer la première action
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if historiques is not empty %}
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="text-muted">
+        <small>Affichage de {{ historiques|length }} action{{ historiques|length > 1 ? 's' : '' }}</small>
+    </div>
+    <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item disabled">
+                <a class="page-link" href="#" tabindex="-1">Précédent</a>
+            </li>
+            <li class="page-item active">
+                <a class="page-link" href="#">1</a>
+            </li>
+            <li class="page-item disabled">
+                <a class="page-link" href="#">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+{% endif %}
+
+<!-- JavaScript for Search and Filter -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const filterAction = document.getElementById('filterAction');
+    const filterDate = document.getElementById('filterDate');
+    const clearFilters = document.getElementById('clearFilters');
+    const tableBody = document.getElementById('historiqueTableBody');
+    const rows = tableBody.querySelectorAll('.historique-row');
+
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const actionFilter = filterAction.value.toLowerCase();
+        const dateFilter = filterDate.value;
+
+        rows.forEach(row => {
+            const action = row.dataset.action.toLowerCase();
+            const date = row.dataset.date;
+            const text = row.textContent.toLowerCase();
+
+            const matchesSearch = text.includes(searchTerm);
+            const matchesAction = !actionFilter || action.includes(actionFilter);
+            const matchesDate = !dateFilter || date === dateFilter;
+
+            if (matchesSearch && matchesAction && matchesDate) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    filterAction.addEventListener('change', filterTable);
+    filterDate.addEventListener('change', filterTable);
+
+    clearFilters.addEventListener('click', function() {
+        searchInput.value = '';
+        filterAction.value = '';
+        filterDate.value = '';
+        rows.forEach(row => row.style.display = '');
+    });
+});
+
+function confirmDelete(id) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette action historique ?')) {
+        // Redirect to delete action
+        window.location.href = '{{ path('app_historique_delete', {'id': 'PLACEHOLDER'}) }}'.replace('PLACEHOLDER', id);
+    }
+}
+</script>
+
+{% endblock %}

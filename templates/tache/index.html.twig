@@ -1,0 +1,147 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Tâches{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .page-header {
+        background: #2474f1;
+        color: white;
+        padding: 2rem 0;
+        margin: -1rem -1rem 2rem -1rem;
+        border-radius: 0 0 20px 20px;
+    }
+    .table-modern {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+    .table-modern thead th {
+        background: #2474f1;
+        color: white;
+        border: none;
+        padding: 1rem;
+        font-weight: 600;
+    }
+    .table-modern tbody tr:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+    }
+    .btn-modern {
+        border-radius: 25px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        margin: 0.1rem;
+    }
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    .status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2">
+                    <i class="fas fa-tasks me-3"></i>
+                    Liste des Tâches
+                </h1>
+                <p class="mb-0 opacity-75">Gestion et suivi de toutes vos tâches</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="{{ path('app_tache_new') }}" class="btn btn-light btn-modern">
+                    <i class="fas fa-plus me-2"></i>
+                    Nouvelle tâche
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card table-modern">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                        <th><i class="fas fa-heading me-2"></i>Description</th>
+                        <th><i class="fas fa-info-circle me-2"></i>Statut</th>
+                        <th><i class="fas fa-user me-2"></i>Assigné à</th>
+                        <th><i class="fas fa-envelope me-2"></i>Courrier</th>
+                        <th><i class="fas fa-calendar me-2"></i>Date création</th>
+                        <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for tache in taches %}
+                    <tr>
+                        <td class="fw-bold">{{ tache.id }}</td>
+                        <td>{{ tache.description|slice(0, 50) }}{% if tache.description|length > 50 %}...{% endif %}</td>
+                        <td>
+                            <span class="status-badge bg-{% if tache.statut == 'terminee' %}success{% elseif tache.statut == 'en_cours' %}warning{% elseif tache.statut == 'en_attente' %}info{% else %}secondary{% endif %}">
+                                {% if tache.statut == 'en_cours' %}En cours{% elseif tache.statut == 'en_attente' %}En attente{% elseif tache.statut == 'terminee' %}Terminée{% elseif tache.statut == 'annulee' %}Annulée{% else %}{{ tache.statut }}{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ tache.assigneA ? tache.assigneA.nomComplet : '<em class="text-muted">Non assigné</em>'|raw }}</td>
+                        <td>{{ tache.courrier ? tache.courrier.reference : '<em class="text-muted">Aucun</em>'|raw }}</td>
+                        <td>{{ tache.dateCreation ? tache.dateCreation|date('d/m/Y H:i') : '' }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{{ path('app_tache_show', {'id': tache.id}) }}" class="btn btn-sm btn-outline-primary btn-modern">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ path('app_tache_edit', {'id': tache.id}) }}" class="btn btn-sm btn-outline-secondary btn-modern">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="fas fa-clipboard-list"></i>
+                                <h4>Aucune tâche trouvée</h4>
+                                <p>Il n'y a encore aucune tâche dans le système.</p>
+                                <a href="{{ path('app_tache_new') }}" class="btn btn-primary btn-modern">
+                                    <i class="fas fa-plus me-2"></i>Créer la première tâche
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if taches is not empty %}
+<div class="mt-3 text-muted">
+    <small><i class="fas fa-info-circle me-1"></i>Total: {{ taches|length }} tâche{{ taches|length > 1 ? 's' : '' }}</small>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - Gestion de Courrier{% endblock %}
+
+{% block body %}
+<div class="pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Tableau de bord</h1>
+    <p>Découvrez <strong>Gestion Courrier</strong> avec notre guide de visite en ligne.</p>
+    <p>
+        <strong>Légende :</strong><br />
+        <span class="text-primary">Bleu</span> => Bannette de Supervision<br />
+        <span class="text-danger">Rouge</span> => Bannette de Retard / Retour<br />
+        <span class="text-purple">Violet</span> => Bannette de circuit d'Avis
+    </p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Total Courriers</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ totalCourriers }}</h5>
+                <p class="card-text">Courriers enregistrés</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Courriers Aujourd'hui</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ courriersToday }}</h5>
+                <p class="card-text">Traités aujourd'hui</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-header">Tâches en Attente</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ tachesEnAttente }}</h5>
+                <p class="card-text">À traiter</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Courriers Récents</h5>
+            </div>
+            <div class="card-body">
+                {% if recentCourriers is defined and recentCourriers|length > 0 %}
+                    <ul class="list-group list-group-flush">
+                        {% for courrier in recentCourriers %}
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>{{ courrier.titre }}</strong><br>
+                                        <small class="text-muted">{{ courrier.date|date('d/m/Y') }}</small>
+                                    </div>
+                                    <a href="{{ path('app_courrier_show', {'id': courrier.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">Aucun courrier récent</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Statistiques</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary">{{ totalDossiers }}</h4>
+                        <small class="text-muted">Dossiers</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-success">{{ totalTaches }}</h4>
+                        <small class="text-muted">Tâches</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

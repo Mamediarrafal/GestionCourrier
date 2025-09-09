@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un nouveau dossier{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #2474f1 0%, #2474f1 100%);
+        color: white;
+        padding: 2rem 0;
+        margin: -1rem -1rem 2rem -1rem;
+        border-radius: 0 0 20px 20px;
+    }
+    .form-card {
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    .form-header {
+        background: linear-gradient(135deg, #2474f1 0%, #2474f1 100%);
+        color: white;
+        padding: 1.5rem;
+        margin: 0;
+    }
+    .btn-modern {
+        border-radius: 25px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="mb-0">
+            <i class="fas fa-folder-plus me-3"></i>
+            Créer un nouveau dossier
+        </h1>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="form-card">
+                <div class="form-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Informations du dossier
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        <div class="mb-3">
+                            {{ form_label(form.titre, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.titre, {'attr': {'class': 'form-control', 'placeholder': 'Entrez le titre du dossier'}}) }}
+                            {{ form_errors(form.titre) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_label(form.service, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(form.service, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.service) }}
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ path('app_dossier_index') }}" class="btn btn-secondary btn-modern me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                            </a>
+                            <button type="submit" class="btn btn-success btn-modern">
+                                <i class="fas fa-save me-2"></i>Créer le dossier
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
