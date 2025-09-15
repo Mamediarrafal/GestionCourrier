@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Entity;
-
 use App\Repository\TacheRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
@@ -14,8 +13,11 @@ class Tache
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $titre = null;
+
     #[ORM\Column(type: Types::TEXT)]
-    private ?string $description = null;
+    private string $description;
 
     #[ORM\Column(length: 50)]
     private ?string $statut = 'en_cours';
@@ -33,6 +35,9 @@ class Tache
     private \DateTimeImmutable $dateCreation;
 
     #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $dateEcheance = null;
+
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $dateModification = null;
 
     public function __construct()
@@ -45,7 +50,18 @@ class Tache
         return $this->id;
     }
 
-    public function getDescription(): ?string
+    public function getTitre(): ?string
+    {
+        return $this->titre;
+    }
+
+    public function setTitre(?string $titre): static
+    {
+        $this->titre = $titre;
+        return $this;
+    }
+
+    public function getDescription(): string
     {
         return $this->description;
     }
@@ -64,6 +80,17 @@ class Tache
     public function setStatut(string $statut): static
     {
         $this->statut = $statut;
+        return $this;
+    }
+
+    public function getDateEcheance(): ?\DateTimeImmutable
+    {
+        return $this->dateEcheance;
+    }
+
+    public function setDateEcheance(?\DateTimeImmutable $dateEcheance): static
+    {
+        $this->dateEcheance = $dateEcheance;
         return $this;
     }
 

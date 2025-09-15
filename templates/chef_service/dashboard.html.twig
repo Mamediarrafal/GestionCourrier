@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord Chef de Service - Gestion de Courrier{% endblock %}
+
+{% block body %}
+<div class="pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Tableau de bord Chef de Service</h1>
+    <p>Bienvenue, {{ user.nomComplet }}. Gérez votre équipe et les courriers de votre service.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Courriers du Service</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ courriers_equipe|length }}</h5>
+                <p class="card-text">Courriers assignés au service</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Tâches de l'Équipe</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ taches_equipe|length }}</h5>
+                <p class="card-text">Tâches assignées à l'équipe</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Membres de l'Équipe</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ membres_equipe|length }}</h5>
+                <p class="card-text">Utilisateurs dans le service</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Courriers du Service</h5>
+            </div>
+            <div class="card-body">
+                {% if courriers_equipe is defined and courriers_equipe|length > 0 %}
+                    <ul class="list-group list-group-flush">
+                        {% for courrier in courriers_equipe %}
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>{{ courrier.typeCourrier }}</strong><br>
+                                        <small class="text-muted">{{ courrier.date|date('d/m/Y') }} - {{ courrier.assigneA ? courrier.assigneA.nomComplet : 'Non assigné' }}</small>
+                                    </div>
+                                    <a href="{{ path('app_courrier_show', {'id': courrier.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">Aucun courrier dans le service</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Actions Rapides</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ path('app_chef_service_imputation') }}" class="btn btn-primary">Imputation des Courriers</a>
+                    <a href="{{ path('app_chef_service_rapports') }}" class="btn btn-secondary">Rapports</a>
+                    <a href="{{ path('app_courrier_index') }}" class="btn btn-outline-primary">Voir tous les Courriers</a>
+                    <a href="{{ path('app_tache_index') }}" class="btn btn-outline-success">Voir les Tâches</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Membres de l'Équipe</h5>
+            </div>
+            <div class="card-body">
+                {% if membres_equipe is defined and membres_equipe|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Poste</th>
+                                    <th>Email</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for membre in membres_equipe %}
+                                    <tr>
+                                        <td>{{ membre.nom }}</td>
+                                        <td>{{ membre.prenom }}</td>
+                                        <td>{{ membre.poste }}</td>
+                                        <td>{{ membre.email }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Aucun membre dans l'équipe</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -17,8 +17,11 @@ class Historique
     #[ORM\Column(length: 255)]
     private ?string $action = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $date = null;
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $details = null;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $dateAction;
 
     #[ORM\ManyToOne(inversedBy: 'historiques')]
     private ?Courrier $courrier = null;
@@ -28,7 +31,7 @@ class Historique
 
     public function __construct()
     {
-        $this->date = new \DateTime();
+        $this->dateAction = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -47,14 +50,25 @@ class Historique
         return $this;
     }
 
-    public function getDate(): ?\DateTimeInterface
+    public function getDetails(): ?string
     {
-        return $this->date;
+        return $this->details;
     }
 
-    public function setDate(\DateTimeInterface $date): static
+    public function setDetails(?string $details): static
     {
-        $this->date = $date;
+        $this->details = $details;
+        return $this;
+    }
+
+    public function getDateAction(): \DateTimeImmutable
+    {
+        return $this->dateAction;
+    }
+
+    public function setDateAction(\DateTimeImmutable $dateAction): static
+    {
+        $this->dateAction = $dateAction;
         return $this;
     }
 

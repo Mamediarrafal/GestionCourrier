@@ -40,4 +40,18 @@ class UserRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+
+    /**
+     * Find one active user assigned to a given service
+     */
+    public function findOneActiveUserByService($service): ?User
+    {
+        return $this->createQueryBuilder('u')
+            ->andWhere('u.service = :service')
+            ->andWhere('u.isActive = true')
+            ->setParameter('service', $service)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
 }

@@ -1,0 +1,18 @@
+gestion de courrier 
+
+ce qu'il a bession 
+pouvoir scanné le dossier 
+paramétre de catégorie de courrier en fonction de l'entreprise
+le classement des dossiers 
+le dossier scannée par le secrétaire 
+les services et département (les différentes poles)
+y'a peut avoir un courrier impute et on fait le traitement (statut en cours)
+en traitent un dossier
+les taches on des statut (en cours, terminé , en attente )
+au lieu de le traiter on peut le donner à une autre personne pour qu'il s'en charge puis m'envoyer les resultats
+gérer les utilisateur 
+
+travailler sur un dossier technique
+dire tout ce que je dois travailler (l'architecture,les models,les classes,le language etc 
+
+

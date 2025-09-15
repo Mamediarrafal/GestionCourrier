@@ -25,6 +25,7 @@ class SearchController extends AbstractController
         $dateFrom = $request->query->get('date_from', '');
         $dateTo = $request->query->get('date_to', '');
         $status = $request->query->get('status', '');
+        $typeCourrier = $request->query->get('typeCourrier', '');
 
         $results = [
             'courriers' => [],
@@ -43,8 +44,20 @@ class SearchController extends AbstractController
                     ->leftJoin('c.assigneA', 'u');
 
                 if (!empty($query)) {
-                    $courrierQuery->andWhere('c.reference LIKE :query OR c.titre LIKE :query OR s.nom LIKE :query OR cat.nom LIKE :query')
+$courrierQuery->andWhere('c.reference LIKE :query OR s.nom LIKE :query OR cat.nom LIKE :query')
                         ->setParameter('query', '%' . $query . '%');
+                }
+                if (!empty($dateFrom)) {
+                    $courrierQuery->andWhere('c.date >= :dateFrom')
+                        ->setParameter('dateFrom', new \DateTime($dateFrom));
+                }
+                if (!empty($dateTo)) {
+                    $courrierQuery->andWhere('c.date <= :dateTo')
+                        ->setParameter('dateTo', new \DateTime($dateTo . ' 23:59:59'));
+                }
+                if (!empty($typeCourrier)) {
+                    $courrierQuery->andWhere('c.typeCourrier = :typeCourrier')
+                        ->setParameter('typeCourrier', $typeCourrier);
                 }
 
                 if (!empty($dateFrom)) {
@@ -73,7 +86,7 @@ class SearchController extends AbstractController
                     ->leftJoin('h.utilisateur', 'u');
 
                 if (!empty($query)) {
-                    $historiqueQuery->andWhere('h.action LIKE :query OR c.reference LIKE :query OR u.nomComplet LIKE :query')
+$historiqueQuery->andWhere('h.action LIKE :query OR c.reference LIKE :query OR u.prenom LIKE :query OR u.nom LIKE :query')
                         ->setParameter('query', '%' . $query . '%');
                 }
 
@@ -98,7 +111,7 @@ class SearchController extends AbstractController
                     ->leftJoin('t.assigneA', 'u');
 
                 if (!empty($query)) {
-                    $tacheQuery->andWhere('t.titre LIKE :query OR t.description LIKE :query OR c.reference LIKE :query OR u.nomComplet LIKE :query')
+$tacheQuery->andWhere('t.titre LIKE :query OR t.description LIKE :query OR c.reference LIKE :query OR u.prenom LIKE :query OR u.nom LIKE :query')
                         ->setParameter('query', '%' . $query . '%');
                 }
 
@@ -165,8 +178,9 @@ class SearchController extends AbstractController
                     ->setParameter('reference', '%' . $criteria['reference'] . '%');
             }
 
-            if (!empty($criteria['titre'])) {
-                $query->andWhere('c.titre LIKE :titre')
+if (!empty($criteria['titre'])) {
+                // Le champ titre n'existe pas dans Courrier, on remplace par le champ reference
+                $query->andWhere('c.reference LIKE :titre')
                     ->setParameter('titre', '%' . $criteria['titre'] . '%');
             }
 

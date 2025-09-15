@@ -1,0 +1,11 @@
+# Création de toutes les entités nécessaires
+php bin/console make:entity User
+php bin/console make:entity Service
+php bin/console make:entity Courrier
+php bin/console make:entity Categorie
+php bin/console make:entity Dossier
+php bin/console make:entity Tache
+php bin/console make:entity Historique
+php bin/console make:entity Circuit
+php bin/console make:entity EtapeValidation
+php bin/console make:entity ValidationCourrier

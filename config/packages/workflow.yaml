@@ -1,2 +1,26 @@
 framework:
-    workflows: null
+    workflows:
+        courrier_validation:
+            type: 'state_machine'
+            supports:
+                - App\Entity\Courrier
+            initial_marking: 'enregistre'
+            places:
+                - enregistre
+                - en_validation
+                - valide
+                - en_traitement
+                - cloture
+            transitions:
+                envoyer_en_validation:
+                    from: enregistre
+                    to: en_validation
+                valider:
+                    from: en_validation
+                    to: valide
+                commencer_traitement:
+                    from: valide
+                    to: en_traitement
+                cloturer:
+                    from: en_traitement
+                    to: cloture

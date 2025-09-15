@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Assigner le Courrier{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Assigner le Courrier</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>Détails du Courrier</h6>
+                        <p><strong>Référence:</strong> {{ courrier.reference }}</p>
+                        <p><strong>Type:</strong> {{ courrier.typeCourrier }}</p>
+                        <p><strong>Service:</strong> {{ courrier.service.nom }}</p>
+                        <p><strong>Statut:</strong> {{ courrier.statut }}</p>
+                    </div>
+
+                    <form action="{{ path('app_courrier_assigner', {'id': courrier.id}) }}" method="post">
+                        <div class="mb-3">
+                            <label for="userId" class="form-label">Sélectionner un utilisateur</label>
+                            <select class="form-select" id="userId" name="userId" required>
+                                <option value="">Choisir un utilisateur...</option>
+                                {% for user in users %}
+                                    <option value="{{ user.id }}">{{ user.nom }} {{ user.prenom }} ({{ user.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Assigner</button>
+                            <a href="{{ path('app_courrier_index') }}" class="btn btn-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

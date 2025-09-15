@@ -20,16 +20,40 @@ class Courrier
     private ?string $reference = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $titre = null;
+    private ?string $objet = null;
+
+    #[ORM\ManyToOne(inversedBy: 'courriers')]
+    private ?TypeCourrier $type = null;
+
+    #[ORM\ManyToOne(inversedBy: 'courriersExpedites')]
+    private ?Contact $expediteur = null;
+
+    #[ORM\ManyToOne(inversedBy: 'courriersDestines')]
+    private ?User $destinataireUser = null;
+
+    #[ORM\ManyToOne(inversedBy: 'courriersDestinesService')]
+    private ?Service $destinataireService = null;
+
+    #[ORM\ManyToMany(targetEntity: User::class, inversedBy: 'courriersCopies')]
+    private Collection $copie;
+
+    #[ORM\ManyToOne(inversedBy: 'courriers')]
+    private ?Priorite $priorite = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTimeInterface $date = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $dateArrivee = null;
 
     #[ORM\Column(length: 50)]
     private ?string $statut = 'nouveau';
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $fichier = null;
+    private ?string $fichierPDF = null;
+
+    #[ORM\Column(length: 50)]
+    private ?string $etat = 'enregistre';
 
     #[ORM\Column]
     private \DateTimeImmutable $dateCreation;
@@ -64,6 +88,7 @@ class Courrier
         $this->taches = new ArrayCollection();
         $this->historiques = new ArrayCollection();
         $this->documentsJoints = new ArrayCollection();
+        $this->copie = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -82,14 +107,91 @@ class Courrier
         return $this;
     }
 
-    public function getTitre(): ?string
+    public function getObjet(): ?string
     {
-        return $this->titre;
+        return $this->objet;
     }
 
-    public function setTitre(string $titre): static
+    public function setObjet(string $objet): static
     {
-        $this->titre = $titre;
+        $this->objet = $objet;
+        return $this;
+    }
+
+    public function getType(): ?TypeCourrier
+    {
+        return $this->type;
+    }
+
+    public function setType(?TypeCourrier $type): static
+    {
+        $this->type = $type;
+        return $this;
+    }
+
+    public function getExpediteur(): ?Contact
+    {
+        return $this->expediteur;
+    }
+
+    public function setExpediteur(?Contact $expediteur): static
+    {
+        $this->expediteur = $expediteur;
+        return $this;
+    }
+
+    public function getDestinataireUser(): ?User
+    {
+        return $this->destinataireUser;
+    }
+
+    public function setDestinataireUser(?User $destinataireUser): static
+    {
+        $this->destinataireUser = $destinataireUser;
+        return $this;
+    }
+
+    public function getDestinataireService(): ?Service
+    {
+        return $this->destinataireService;
+    }
+
+    public function setDestinataireService(?Service $destinataireService): static
+    {
+        $this->destinataireService = $destinataireService;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getCopie(): Collection
+    {
+        return $this->copie;
+    }
+
+    public function addCopie(User $copie): static
+    {
+        if (!$this->copie->contains($copie)) {
+            $this->copie->add($copie);
+        }
+        return $this;
+    }
+
+    public function removeCopie(User $copie): static
+    {
+        $this->copie->removeElement($copie);
+        return $this;
+    }
+
+    public function getPriorite(): ?Priorite
+    {
+        return $this->priorite;
+    }
+
+    public function setPriorite(?Priorite $priorite): static
+    {
+        $this->priorite = $priorite;
         return $this;
     }
 
@@ -115,14 +217,14 @@ class Courrier
         return $this;
     }
 
-    public function getFichier(): ?string
+    public function getFichierPDF(): ?string
     {
-        return $this->fichier;
+        return $this->fichierPDF;
     }
 
-    public function setFichier(?string $fichier): static
+    public function setFichierPDF(?string $fichierPDF): static
     {
-        $this->fichier = $fichier;
+        $this->fichierPDF = $fichierPDF;
         return $this;
     }
 
@@ -276,5 +378,38 @@ class Courrier
     public function __toString(): string
     {
         return $this->reference ?? '';
+    }
+
+    public function getDateArrivee(): ?\DateTimeInterface
+    {
+        return $this->dateArrivee;
+    }
+
+    public function setDateArrivee(?\DateTimeInterface $dateArrivee): static
+    {
+        $this->dateArrivee = $dateArrivee;
+        return $this;
+    }
+
+    public function getMarking(): string
+    {
+        return $this->etat ?: 'enregistre';
+    }
+
+    public function setMarking(string $marking): void
+    {
+        $this->etat = $marking;
+    }
+
+    public function getEtat(): ?string
+    {
+        return $this->etat;
+    }
+
+    public function setEtat(string $etat): static
+    {
+        $this->etat = $etat;
+
+        return $this;
     }
 }

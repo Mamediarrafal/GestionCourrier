@@ -3,7 +3,10 @@
 namespace App\DataFixtures;
 
 use App\Entity\Categorie;
+use App\Entity\Contact;
+use App\Entity\Priorite;
 use App\Entity\Service;
+use App\Entity\TypeCourrier;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -20,6 +23,13 @@ class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
+        // Supprimer les services existants pour éviter les doublons
+        $existingServices = $manager->getRepository(Service::class)->findAll();
+        foreach ($existingServices as $existingService) {
+            $manager->remove($existingService);
+        }
+        $manager->flush();
+
         // Créer des services
         $serviceRH = new Service();
         $serviceRH->setNom('Ressources Humaines');
@@ -67,6 +77,54 @@ class AppFixtures extends Fixture
         $categorieInterne->setDelaiTraitement(2);
         $manager->persist($categorieInterne);
 
+        // Créer des types de courrier
+        $typeCorrespondance = new TypeCourrier();
+        $typeCorrespondance->setNom('Correspondances');
+        $typeCorrespondance->setDelaiTraitement(5);
+        $typeCorrespondance->setPlanClassement('CORR');
+        $manager->persist($typeCorrespondance);
+
+        $typeConvocation = new TypeCourrier();
+        $typeConvocation->setNom('Convocation');
+        $typeConvocation->setDelaiTraitement(3);
+        $typeConvocation->setPlanClassement('CONV');
+        $manager->persist($typeConvocation);
+
+        $typeDemande = new TypeCourrier();
+        $typeDemande->setNom('Demande de documents');
+        $typeDemande->setDelaiTraitement(7);
+        $typeDemande->setPlanClassement('DEMD');
+        $manager->persist($typeDemande);
+
+        // Créer des priorités
+        $prioriteNormal = new Priorite();
+        $prioriteNormal->setNom('Normal');
+        $prioriteNormal->setDelai(5);
+        $manager->persist($prioriteNormal);
+
+        $prioriteUrgent = new Priorite();
+        $prioriteUrgent->setNom('Urgent');
+        $prioriteUrgent->setDelai(2);
+        $manager->persist($prioriteUrgent);
+
+        $prioriteTresUrgent = new Priorite();
+        $prioriteTresUrgent->setNom('Très urgent');
+        $prioriteTresUrgent->setDelai(1);
+        $manager->persist($prioriteTresUrgent);
+
+        // Créer des contacts
+        $contact1 = new Contact();
+        $contact1->setNom('Ministère de l\'Éducation');
+        $contact1->setEmail('contact@education.gouv.fr');
+        $contact1->setTelephone('0102030405');
+        $manager->persist($contact1);
+
+        $contact2 = new Contact();
+        $contact2->setNom('Direction Générale');
+        $contact2->setEmail('dg@entreprise.com');
+        $contact2->setTelephone('0102030406');
+        $manager->persist($contact2);
+
         // Créer des utilisateurs
         // Admin
         $admin = new User();
@@ -76,7 +134,8 @@ class AppFixtures extends Fixture
         $admin->setMatricule('ADM001');
         $admin->setTelephone('0102030405');
         $admin->setPoste('Administrateur système');
-        $admin->setRole('ROLE_ADMIN');
+        $admin->setRoles(['ROLE_ADMIN']);
+        $admin->setIsChefService(true);
         $admin->setService($serviceRH);
         $admin->setIsActive(true);
         $hashedPassword = $this->passwordHasher->hashPassword($admin, 'admin123');
@@ -91,7 +150,8 @@ class AppFixtures extends Fixture
         $chefRH->setMatricule('RH001');
         $chefRH->setTelephone('0102030406');
         $chefRH->setPoste('Chef de service RH');
-        $chefRH->setRole('ROLE_CHEF_SERVICE');
+        $chefRH->setRoles(['ROLE_CHEF_SERVICE']);
+        $chefRH->setIsChefService(true);
         $chefRH->setService($serviceRH);
         $chefRH->setIsActive(true);
         $hashedPassword = $this->passwordHasher->hashPassword($chefRH, 'chef123');
@@ -106,7 +166,7 @@ class AppFixtures extends Fixture
         $userRH->setMatricule('RH002');
         $userRH->setTelephone('0102030407');
         $userRH->setPoste('Chargé RH');
-        $userRH->setRole('ROLE_UTILISATEUR');
+        $userRH->setRoles(['ROLE_UTILISATEUR']);
         $userRH->setService($serviceRH);
         $userRH->setIsActive(true);
         $hashedPassword = $this->passwordHasher->hashPassword($userRH, 'user123');
@@ -121,7 +181,7 @@ class AppFixtures extends Fixture
         $userJuridique->setMatricule('JUR001');
         $userJuridique->setTelephone('0102030408');
         $userJuridique->setPoste('Juriste');
-        $userJuridique->setRole('ROLE_UTILISATEUR');
+        $userJuridique->setRoles(['ROLE_UTILISATEUR']);
         $userJuridique->setService($serviceJuridique);
         $userJuridique->setIsActive(true);
         $hashedPassword = $this->passwordHasher->hashPassword($userJuridique, 'user123');

@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Imputation des Courriers{% endblock %}
+
+{% block body %}
+<h1>Imputation des Courriers non assignés</h1>
+
+{% if courriers_non_assignes is empty %}
+    <p>Tous les courriers sont assignés.</p>
+{% else %}
+    <form method="post" action="{{ path('app_chef_service_imputation') }}">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Type de courrier</th>
+                    <th>Date</th>
+                    <th>Assigné à</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for courrier in courriers_non_assignes %}
+                    <tr>
+                        <td>{{ courrier.reference }}</td>
+                        <td>{{ courrier.typeCourrier }}</td>
+                        <td>{{ courrier.date ? courrier.date|date('d/m/Y') : '' }}</td>
+                        <td>
+                            <select name="assignments[{{ courrier.id }}]" class="form-select">
+                                <option value="">-- Sélectionner un utilisateur --</option>
+                                {% for membre in membres_equipe %}
+                                    <option value="{{ membre.id }}">{{ membre.nom }} {{ membre.prenom }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <button type="submit" class="btn btn-primary">Assigner</button>
+    </form>
+{% endif %}
+
+{% endblock %}

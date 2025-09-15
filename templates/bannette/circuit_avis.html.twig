@@ -3,9 +3,49 @@
 {% block title %}Bannette de circuit d'Avis{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <h1>Bannette de circuit d'Avis</h1>
-    <p>Cette page affichera les courriers ou documents en circuit d'avis pour validation ou suivi.</p>
-    <p>Contenu à développer selon les besoins fonctionnels.</p>
-</div>
+<h1>Bannette de circuit d'Avis</h1>
+
+<p>Cette page affichera les courriers ou documents en circuit d'avis pour validation ou suivi.</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Référence</th>
+            <th>Type</th>
+            <th>Priorité</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Assigné à</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in courriersWithTransitions %}
+        {% set courrier = item.courrier %}
+        {% set transitions = item.transitions %}
+        <tr>
+            <td>{{ courrier.reference }}</td>
+            <td>{{ courrier.typeCourrier }}</td>
+            <td>{{ courrier.priorite }}</td>
+            <td>{{ courrier.date ? courrier.date|date('d/m/Y') : '' }}</td>
+            <td>{{ courrier.statut }}</td>
+            <td>{{ courrier.assigneA ? courrier.assigneA.nomComplet : 'Non assigné' }}</td>
+            <td>
+                {% for transition in transitions %}
+                    <form method="post" action="{{ path('app_courrier_workflow', {'id': courrier.id, 'transition': transition.name}) }}" style="display:inline;">
+                        <button class="btn btn-sm btn-primary" type="submit">{{ transition.name|capitalize }}</button>
+                    </form>
+                {% endfor %}
+                <a href="{{ path('app_courrier_show', {'id': courrier.id}) }}" class="btn btn-info btn-sm">Suivi</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">Aucun courrier en circuit d'avis.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>Contenu à développer selon les besoins fonctionnels.</p>
 {% endblock %}

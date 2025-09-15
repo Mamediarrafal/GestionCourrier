@@ -21,8 +21,21 @@ class HomeController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        // Sinon, rediriger vers le tableau de bord
-        return $this->redirectToRoute('app_dashboard');
+        // DEBUG: dump roles to verify
+        dump($this->getUser()->getRoles());
+
+        // Rediriger vers le tableau de bord approprié selon le rôle
+        $user = $this->getUser();
+        if (in_array('ROLE_ADMIN', $user->getRoles())) {
+            return $this->redirectToRoute('app_dashboard');
+        } elseif (in_array('ROLE_CHEF_SERVICE', $user->getRoles())) {
+            return $this->redirectToRoute('app_chef_service_dashboard');
+        } elseif (in_array('ROLE_UTILISATEUR', $user->getRoles())) {
+            return $this->redirectToRoute('app_dashboard');
+        } else {
+            // Par défaut, rediriger vers la page de connexion
+            return $this->redirectToRoute('app_login');
+        }
     }
 
     #[Route('/dashboard', name: 'app_dashboard')]
@@ -34,6 +47,14 @@ class HomeController extends AbstractController
         $totalCourriers = $courrierRepository->count([]);
         $totalDossiers = $dossierRepository->count([]);
         $totalTaches = $tacheRepository->count([]);
+
+        // Nombre de courriers assignés à l'utilisateur connecté
+        $assignedCourriersCount = $courrierRepository->createQueryBuilder('c')
+            ->select('COUNT(c.id)')
+            ->where('c.assigneA = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getSingleScalarResult();
 
         // Courriers traités aujourd'hui
         $today = new \DateTime('today');
@@ -72,6 +93,7 @@ class HomeController extends AbstractController
             'totalCourriers' => $totalCourriers,
             'totalDossiers' => $totalDossiers,
             'totalTaches' => $totalTaches,
+            'assignedCourriersCount' => $assignedCourriersCount,
             'courriersToday' => $courriersTodayCount,
             'tachesEnAttente' => $tachesEnAttenteCount,
             'tachesEnCours' => $tachesEnCoursCount,

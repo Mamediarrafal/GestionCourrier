@@ -16,8 +16,14 @@ class DocumentJoint
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 500)]
     private ?string $chemin = null;
+
+    #[ORM\Column(length: 100)]
+    private ?string $type = null;
+
+    #[ORM\Column]
+    private ?int $taille = null;
 
     #[ORM\ManyToOne(inversedBy: 'documentsJointUploades')]
     private ?User $uploadPar = null;
@@ -26,11 +32,11 @@ class DocumentJoint
     private ?Courrier $courrier = null;
 
     #[ORM\Column]
-    private \DateTimeImmutable $dateCreation;
+    private \DateTimeImmutable $dateUpload;
 
     public function __construct()
     {
-        $this->dateCreation = new \DateTimeImmutable();
+        $this->dateUpload = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -90,6 +96,42 @@ class DocumentJoint
     public function setDateCreation(\DateTimeImmutable $dateCreation): static
     {
         $this->dateCreation = $dateCreation;
+        return $this;
+    }
+
+    public function getType(): ?string
+    {
+        return $this->type;
+    }
+
+    public function setType(string $type): static
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function getTaille(): ?int
+    {
+        return $this->taille;
+    }
+
+    public function setTaille(int $taille): static
+    {
+        $this->taille = $taille;
+
+        return $this;
+    }
+
+    public function getDateUpload(): ?\DateTimeImmutable
+    {
+        return $this->dateUpload;
+    }
+
+    public function setDateUpload(\DateTimeImmutable $dateUpload): static
+    {
+        $this->dateUpload = $dateUpload;
+
         return $this;
     }
 }

@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapports - Chef de Service{% endblock %}
+
+{% block body %}
+<div class="pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Rapports</h1>
+    <p>Générez des rapports sur l'activité de votre service.</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Rapports Disponibles</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Fonctionnalité en développement. Les rapports seront disponibles prochainement.</p>
+        <ul>
+            <li>Rapport d'activité mensuel</li>
+            <li>Statistiques de traitement des courriers</li>
+            <li>Performance de l'équipe</li>
+        </ul>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="{{ path('app_chef_service_dashboard') }}" class="btn btn-secondary">Retour au Tableau de Bord</a>
+</div>
+{% endblock %}

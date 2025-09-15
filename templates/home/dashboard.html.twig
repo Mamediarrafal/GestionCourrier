@@ -57,7 +57,7 @@
                             <li class="list-group-item">
                                 <div class="d-flex justify-content-between">
                                     <div>
-                                        <strong>{{ courrier.titre }}</strong><br>
+                                        <strong>{{ courrier.typeCourrier }}</strong><br>
                                         <small class="text-muted">{{ courrier.date|date('d/m/Y') }}</small>
                                     </div>
                                     <a href="{{ path('app_courrier_show', {'id': courrier.id}) }}" class="btn btn-sm btn-outline-primary">Voir</a>

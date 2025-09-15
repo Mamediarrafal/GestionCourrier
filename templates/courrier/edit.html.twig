@@ -8,199 +8,107 @@
     .page-header {
         background: linear-gradient(135deg, #2474f1 0%, #2474f1 100%);
         color: white;
-        padding: 2rem 0;
-        margin: -1rem -1rem 2rem -1rem;
-        border-radius: 0 0 20px 20px;
+        padding: 1rem 0;
+        margin: 0 0 1rem 0;
+        border-radius: 0 0 10px 10px;
     }
     .form-card {
-        border-radius: 15px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
         border: none;
     }
     .form-control {
-        border-radius: 10px;
-        border: 2px solid #e9ecef;
-        padding: 0.75rem 1rem;
-        transition: all 0.3s ease;
-    }
-    .form-control:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        padding: 0.65rem 0.9rem;
     }
     .form-label {
         font-weight: 600;
         color: #495057;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.4rem;
     }
     .btn-modern {
-        border-radius: 25px;
-        padding: 0.75rem 2rem;
+        border-radius: 22px;
+        padding: 0.6rem 1.4rem;
         font-weight: 500;
-        transition: all 0.3s ease;
-    }
-    .btn-modern:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
     }
     .form-section {
-        background: #f8f9fa;
-        padding: 1.5rem;
-        border-radius: 10px;
-        margin-bottom: 1.5rem;
-    }
-    .form-section h4 {
-        color: #495057;
+        background: #fafbfc;
+        padding: 1.1rem;
+        border-radius: 8px;
         margin-bottom: 1rem;
-        font-weight: 600;
-    }
-    .alert-info {
-        background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
-        border: none;
-        border-radius: 10px;
-        color: #0c5460;
+        border: 1px solid #f0f2f5;
     }
 </style>
 {% endblock %}
 
 {% block body %}
-<div class="page-header">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h1 class="mb-2">
-                    <i class="fas fa-edit me-3"></i>
-                    Modifier le Courrier
-                </h1>
-                <p class="mb-0 opacity-75">Référence: {{ courrier.reference }}</p>
-            </div>
-            <div class="col-md-4 text-end">
-                <a href="{{ path('app_courrier_show', {'id': courrier.id}) }}" class="btn btn-light btn-modern">
-                    <i class="fas fa-eye me-2"></i>
-                    Voir les détails
-                </a>
+<div class="container mt-4">
+
+    {# Flash messages #}
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            <i class="fas fa-check-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+    {% for message in app.flashes('danger') %}
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-1">
+                        <i class="fas fa-edit me-2"></i>
+                        Modification d'un courrier arrivé
+                    </h1>
+                    <p class="mb-0 opacity-75">Modifier le courrier dans le système</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{{ path('app_courrier_index') }}" class="btn btn-light btn-modern">
+                        <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="alert alert-info" role="alert">
-                <i class="fas fa-info-circle me-2"></i>
-                Vous êtes en train de modifier le courrier <strong>{{ courrier.reference }}</strong>.
-                Toutes les modifications seront enregistrées.
-            </div>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card form-card">
+                    <div class="card-body p-4">
+                        {{ form_start(form, {'attr': {'enctype': 'multipart/form-data', 'novalidate': 'novalidate'}}) }}
 
-            <div class="card form-card">
-                <div class="card-body p-4">
-                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
-
-                    <div class="form-section">
-                        <h4><i class="fas fa-info-circle me-2"></i>Informations générales</h4>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.reference, 'Référence', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.reference, {'attr': {'class': 'form-control', 'placeholder': 'Entrez la référence du courrier'}}) }}
-                                    {{ form_errors(form.reference) }}
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.titre, 'Titre', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.titre, {'attr': {'class': 'form-control', 'placeholder': 'Entrez le titre du courrier'}}) }}
-                                    {{ form_errors(form.titre) }}
+                        <div class="form-section">
+                            <h4 class="mb-3"><i class="fas fa-info-circle me-2"></i>Informations générales</h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form_label(form.expediteur, 'Expéditeur', {'label_attr': {'class': 'form-label'}}) }}
+                                        {{ form_widget(form.expediteur, {'attr': {'class': 'form-control', 'placeholder': 'Sélectionnez un expéditeur'}}) }}
+                                        {{ form_errors(form.expediteur) }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.date, 'Date', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.date, {'attr': {'class': 'form-control'}}) }}
-                                    {{ form_errors(form.date) }}
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.statut, 'Statut', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.statut, {'attr': {'class': 'form-control'}}) }}
-                                    {{ form_errors(form.statut) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-section">
-                        <h4><i class="fas fa-building me-2"></i>Classification</h4>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.service, 'Service', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.service, {'attr': {'class': 'form-control'}}) }}
-                                    {{ form_errors(form.service) }}
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.categorie, 'Catégorie', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.categorie, {'attr': {'class': 'form-control'}}) }}
-                                    {{ form_errors(form.categorie) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-section">
-                        <h4><i class="fas fa-user me-2"></i>Assignation</h4>
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="mb-3">
-                                    {{ form_label(form.assigneA, 'Assigné à', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.assigneA, {'attr': {'class': 'form-control'}}) }}
-                                    {{ form_errors(form.assigneA) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-section">
-                        <h4><i class="fas fa-folder me-2"></i>Dossier et fichier</h4>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.dossier, 'Dossier', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.dossier, {'attr': {'class': 'form-control'}}) }}
-                                    {{ form_errors(form.dossier) }}
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    {{ form_label(form.fichier, 'Fichier', {'label_attr': {'class': 'form-label'}}) }}
-                                    {{ form_widget(form.fichier, {'attr': {'class': 'form-control'}}) }}
-                                    {{ form_errors(form.fichier) }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
+                        <div class="d-flex justify-content-between">
                             <a href="{{ path('app_courrier_show', {'id': courrier.id}) }}" class="btn btn-secondary btn-modern">
                                 <i class="fas fa-times me-2"></i>Annuler
                             </a>
-                            <a href="{{ path('app_courrier_index') }}" class="btn btn-outline-secondary btn-modern">
-                                <i class="fas fa-list me-2"></i>Retour à la liste
-                            </a>
+                            <button type="submit" class="btn btn-primary btn-modern">
+                                <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                            </button>
                         </div>
-                        <button type="submit" class="btn btn-success btn-modern">
-                            <i class="fas fa-save me-2"></i>Enregistrer les modifications
-                        </button>
-                    </div>
 
-                    {{ form_end(form) }}
+                        {{ form_end(form) }}
+                    </div>
                 </div>
             </div>
         </div>

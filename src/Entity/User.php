@@ -22,7 +22,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $email = null;
 
     #[ORM\Column]
-    private array $roles = [];
+    private array $roles = ['ROLE_UTILISATEUR'];
 
     #[ORM\Column]
     private ?string $password = null;
@@ -48,7 +48,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private bool $isActive = true;
 
-    #[ORM\Column]
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $isChefService = false;
+
     private \DateTimeImmutable $dateCreation;
 
     #[ORM\Column(nullable: true)]
@@ -57,8 +59,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToOne(inversedBy: 'users')]
     private ?Service $service = null;
 
-    #[ORM\Column(length: 50)]
-    private string $role = 'ROLE_UTILISATEUR';
+    // Suppression de la propriété role string
+    // #[ORM\Column(length: 50)]
+    // private string $role = 'ROLE_UTILISATEUR';
 
     #[ORM\OneToMany(mappedBy: 'assigneA', targetEntity: Courrier::class)]
     private Collection $courriersAssignes;
@@ -75,6 +78,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'utilisateur', targetEntity: Historique::class)]
     private Collection $historiques;
 
+    #[ORM\ManyToMany(targetEntity: Courrier::class, mappedBy: 'copie')]
+    private Collection $courriersCopies;
+
+    #[ORM\OneToMany(mappedBy: 'destinataireUser', targetEntity: Courrier::class)]
+    private Collection $courriersDestines;
+
     public function __construct()
     {
         $this->dateCreation = new \DateTimeImmutable();
@@ -83,6 +92,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->tachesCrees = new ArrayCollection();
         $this->documentsJointUploades = new ArrayCollection();
         $this->historiques = new ArrayCollection();
+        $this->courriersCopies = new ArrayCollection();
+        $this->courriersDestines = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -109,7 +120,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         $roles = $this->roles;
-        $roles[] = $this->role;
+
+        // Assure que le rôle par défaut est toujours présent
+        if (empty($roles)) {
+            $roles[] = 'ROLE_UTILISATEUR';
+        }
+
+        if ($this->isChefService) {
+            $roles[] = 'ROLE_CHEF_SERVICE';
+        }
 
         return array_unique($roles);
     }
@@ -214,6 +233,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function isIsChefService(): bool
+    {
+        return $this->isChefService;
+    }
+
+    public function setIsChefService(bool $isChefService): static
+    {
+        $this->isChefService = $isChefService;
+        return $this;
+    }
+
     public function getDateCreation(): \DateTimeImmutable
     {
         return $this->dateCreation;
@@ -247,16 +277,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getRole(): string
-    {
-        return $this->role;
-    }
 
-    public function setRole(string $role): static
-    {
-        $this->role = $role;
-        return $this;
-    }
 
     /**
      * @return Collection<int, Courrier>
@@ -393,6 +414,58 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * @return Collection<int, Courrier>
+     */
+    public function getCourriersCopies(): Collection
+    {
+        return $this->courriersCopies;
+    }
+
+    public function addCourriersCopy(Courrier $courriersCopy): static
+    {
+        if (!$this->courriersCopies->contains($courriersCopy)) {
+            $this->courriersCopies->add($courriersCopy);
+            $courriersCopy->addCopie($this);
+        }
+        return $this;
+    }
+
+    public function removeCourriersCopy(Courrier $courriersCopy): static
+    {
+        if ($this->courriersCopies->removeElement($courriersCopy)) {
+            $courriersCopy->removeCopie($this);
+        }
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Courrier>
+     */
+    public function getCourriersDestines(): Collection
+    {
+        return $this->courriersDestines;
+    }
+
+    public function addCourriersDestine(Courrier $courriersDestine): static
+    {
+        if (!$this->courriersDestines->contains($courriersDestine)) {
+            $this->courriersDestines->add($courriersDestine);
+            $courriersDestine->setDestinataireUser($this);
+        }
+        return $this;
+    }
+
+    public function removeCourriersDestine(Courrier $courriersDestine): static
+    {
+        if ($this->courriersDestines->removeElement($courriersDestine)) {
+            if ($courriersDestine->getDestinataireUser() === $this) {
+                $courriersDestine->setDestinataireUser(null);
+            }
+        }
+        return $this;
+    }
+
     public function getNomComplet(): string
     {
         return $this->prenom . ' ' . $this->nom;
@@ -401,5 +474,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __toString(): string
     {
         return $this->getNomComplet();
+    }
+
+    public function isActive(): ?bool
+    {
+        return $this->isActive;
+    }
+
+    public function isChefService(): ?bool
+    {
+        return $this->isChefService;
+    }
+
+    public function addCourriersAssigne(Courrier $courriersAssigne): static
+    {
+        if (!$this->courriersAssignes->contains($courriersAssigne)) {
+            $this->courriersAssignes->add($courriersAssigne);
+            $courriersAssigne->setAssigneA($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCourriersAssigne(Courrier $courriersAssigne): static
+    {
+        if ($this->courriersAssignes->removeElement($courriersAssigne)) {
+            // set the owning side to null (unless already changed)
+            if ($courriersAssigne->getAssigneA() === $this) {
+                $courriersAssigne->setAssigneA(null);
+            }
+        }
+
+        return $this;
     }
 }
